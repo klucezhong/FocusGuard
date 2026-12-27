@@ -1,0 +1,415 @@
+﻿<Window x:Class="FocusGuard.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="专注守卫"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="440"
+        Height="600"
+        MinWidth="410"
+        MinHeight="550"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <Grid Margin="24,22,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,18">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="32" Height="32" CornerRadius="10" Background="#266366F1"
+                        BorderBrush="#4D818CF8" BorderThickness="1" Margin="0,0,11,0">
+                    <Grid>
+                        <Ellipse Width="13" Height="13" Stroke="#C7D2FE" StrokeThickness="2.2"/>
+                        <Ellipse Width="3" Height="3" Fill="#E0E7FF"/>
+                    </Grid>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="专注守卫" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="纯净拦截 · 强制冷静" FontSize="11" Foreground="#7C8BA1" Margin="0,1,0,0"/>
+                </StackPanel>
+            </StackPanel>
+
+            <Border x:Name="StatusBadge"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    CornerRadius="12"
+                    Background="#182236"
+                    BorderBrush="#2A3852"
+                    BorderThickness="1"
+                    Padding="11,5">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot" Width="6.5" Height="6.5" Fill="#64748B" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="StatusText" Text="未开启" FontSize="11.5" Foreground="#CBD5E1"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Segmented Tab Switcher -->
+        <Border Grid.Row="1" Background="#162033" BorderBrush="#243047" BorderThickness="1"
+                CornerRadius="11" Padding="4" Margin="0,0,0,18">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="TabFocusBtn" Grid.Column="0"
+                        FocusVisualStyle="{x:Null}"
+                        Content="专注" FontSize="13" FontWeight="Medium"
+                        Cursor="Hand" Padding="0,8" BorderThickness="0"
+                        Background="{StaticResource AccentBrush}" Foreground="#F8FAFC"
+                        Click="OnTabFocusClick">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <Button x:Name="TabRulesBtn" Grid.Column="1"
+                        FocusVisualStyle="{x:Null}"
+                        Content="规则与设置" FontSize="13" FontWeight="Medium"
+                        Cursor="Hand" Padding="0,8" BorderThickness="0"
+                        Background="Transparent" Foreground="{StaticResource TextSecondaryBrush}"
+                        Click="OnTabRulesClick">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- TAB 1: FOCUS -->
+        <Grid x:Name="FocusPanel" Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Minimalist Circular Countdown Timer -->
+            <Grid Grid.Row="0" Width="216" Height="216" HorizontalAlignment="Center" Margin="0,12,0,22">
+                <!-- Subtle dark base ring -->
+                <Ellipse Width="204" Height="204" Stroke="#1C2840" StrokeThickness="6"/>
+                <!-- Refined progress arc -->
+                <Path x:Name="TimerArc"
+                      Stroke="{StaticResource AccentSoftBrush}"
+                      Opacity="0.88"
+                      StrokeThickness="6"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      Width="216" Height="216"/>
+                <!-- Center Readout (clickable to edit custom minutes when idle) -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock x:Name="TimerDisplay"
+                               Text="45:00"
+                               FontFamily="Segoe UI, Microsoft YaHei UI"
+                               FontSize="46"
+                               FontWeight="Normal"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               HorizontalAlignment="Center"
+                               Cursor="Hand"
+                               ToolTip="点击可直接输入自定义分钟数"
+                               MouseLeftButtonUp="OnTimerDisplayClick"/>
+
+                    <!-- Inline Custom Minutes Editor (hidden unless editing) -->
+                    <StackPanel x:Name="InlineMinutesPanel" Visibility="Collapsed" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBox x:Name="InlineMinutesBox"
+                                     Style="{StaticResource DarkTextBox}"
+                                     Width="76" Height="44"
+                                     FontFamily="Segoe UI, Microsoft YaHei UI"
+                                     FontSize="28"
+                                     TextAlignment="Center"
+                                     Padding="4,0"
+                                     LostFocus="OnInlineMinutesLostFocus"
+                                     KeyDown="OnInlineMinutesKeyDown"/>
+                            <TextBlock Text="分钟" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock x:Name="TimerSubtitle"
+                               Text="点击时间或下方预设调整"
+                               FontSize="11.5"
+                               Foreground="#7C8BA1"
+                               HorizontalAlignment="Center"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Compact 5-pill Duration Selector (no duplicate row) -->
+            <UniformGrid x:Name="DurationSelectorPanel" Grid.Row="1" Columns="5" Margin="0,0,0,20">
+                <Button x:Name="Preset25" Style="{StaticResource GhostButton}" Content="25 分钟" FontSize="12" Padding="4,7" Margin="0,0,4,0" Tag="25" Click="OnPresetClick"/>
+                <Button x:Name="Preset45" Style="{StaticResource GhostButton}" Content="45 分钟" FontSize="12" Padding="4,7" Margin="2,0,2,0" Tag="45" Click="OnPresetClick"/>
+                <Button x:Name="Preset60" Style="{StaticResource GhostButton}" Content="60 分钟" FontSize="12" Padding="4,7" Margin="2,0,2,0" Tag="60" Click="OnPresetClick"/>
+                <Button x:Name="Preset90" Style="{StaticResource GhostButton}" Content="90 分钟" FontSize="12" Padding="4,7" Margin="2,0,2,0" Tag="90" Click="OnPresetClick"/>
+                <Button x:Name="PresetCustom" Style="{StaticResource GhostButton}" Content="自定义" FontSize="12" Padding="4,7" Margin="4,0,0,0" Click="OnCustomPillClick"/>
+            </UniformGrid>
+
+            <!-- Quiet active rule count hint -->
+            <TextBlock x:Name="RuleCountHint"
+                       Grid.Row="2"
+                       Text="已启用 3 条拦截规则"
+                       FontSize="12"
+                       Foreground="#8EA0B8"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,12"/>
+
+            <!-- Refined narrower Primary CTA -->
+            <Button x:Name="MainActionButton"
+                    Grid.Row="3"
+                    Style="{StaticResource PrimaryButton}"
+                    Content="开始专注"
+                    Width="248"
+                    Height="44"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,18"
+                    Click="OnMainActionClick"/>
+
+            <!-- Active Summary & Temp Allows -->
+            <StackPanel Grid.Row="4">
+                <Border Background="#151F33" BorderBrush="#232F46" BorderThickness="1"
+                        CornerRadius="12" Padding="14,10" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="当前拦截目标" FontSize="11" Foreground="#64748B" Margin="0,0,0,3"/>
+                        <TextBlock x:Name="ActiveRulesSummary"
+                                   Text="抖音、B站、YouTube"
+                                   FontSize="12.5"
+                                   Foreground="#CBD5E1"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Dynamic Temp Allow Chips -->
+                <ItemsControl x:Name="TempAllowList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#20FBBF24" BorderBrush="#4DFBBF24" BorderThickness="1"
+                                    CornerRadius="10" Padding="12,8" Margin="0,0,0,6">
+                                <Grid>
+                                    <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="#FDE68A">
+                                        <Run Text="临时放行 · "/>
+                                        <Run Text="{Binding RuleName, Mode=OneWay}" FontWeight="Medium"/>
+                                        <Run Text=" · 剩余 "/>
+                                        <Run Text="{Binding RemainingText, Mode=OneWay}" FontWeight="Medium"/>
+                                    </TextBlock>
+                                    <Button HorizontalAlignment="Right"
+                                            FocusVisualStyle="{x:Null}"
+                                            Content="立即恢复拦截"
+                                            Tag="{Binding RuleId}"
+                                            Click="OnCancelTempAllowClick"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Foreground="#FBBF24"
+                                            FontSize="11.5"
+                                            FontWeight="Medium"
+                                            Cursor="Hand"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
+
+        <!-- TAB 2: RULES & SETTINGS -->
+        <ScrollViewer x:Name="RulesPanel"
+                      Grid.Row="2"
+                      Visibility="Collapsed"
+                      Style="{StaticResource CleanScrollViewer}"
+                      Padding="0,0,12,0"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,0,4">
+                <!-- Rules Header -->
+                <Grid Margin="0,0,0,12">
+                    <TextBlock Text="拦截规则" FontSize="13.5" FontWeight="SemiBold" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource GhostButton}" Content="从当前窗口添加" FontSize="11.5" Padding="10,5" Margin="0,0,8,0" Click="OnPickWindowRuleClick"/>
+                        <Button Style="{StaticResource PrimaryButton}" Content="+ 添加" FontSize="11.5" Padding="12,5" Click="OnAddRuleClick"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Clean Rules List (toggle + subtle edit pencil icon; delete inside edit dialog) -->
+                <ItemsControl x:Name="RulesListControl" Margin="0,0,0,18">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource SurfaceBrush}"
+                                    BorderBrush="#2A3852"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="13,11"
+                                    Margin="0,0,0,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <CheckBox Grid.Column="0"
+                                              Style="{StaticResource ModernCheckBox}"
+                                              IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                              VerticalAlignment="Center"
+                                              Click="OnRuleToggleClick"/>
+
+                                    <StackPanel Grid.Column="1" Margin="11,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="{Binding Summary}"
+                                                   ToolTip="{Binding Summary}"
+                                                   ToolTipService.InitialShowDelay="250"
+                                                   FontSize="11.5"
+                                                   Foreground="#8EA0B8"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="0,3,0,0"/>
+                                    </StackPanel>
+
+                                    <!-- Subtle pencil icon button -->
+                                    <Button Grid.Column="2"
+                                            Style="{StaticResource IconButton}"
+                                            Tag="{Binding Id}"
+                                            ToolTip="编辑或删除规则"
+                                            Click="OnEditRuleClick">
+                                        <Path Data="M3,17.25 L3,21 L6.75,21 L17.81,9.94 L14.06,6.19 Z M20.71,7.04 C21.1,6.65 21.1,6.02 20.71,5.63 L18.37,3.29 C17.98,2.9 17.35,2.9 16.96,3.29 L15.13,5.12 L18.88,8.87 Z"
+                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                              Width="13.5" Height="13.5"
+                                              Stretch="Uniform"/>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Settings Section -->
+                <TextBlock Text="拦截参数" FontSize="13.5" FontWeight="SemiBold" Foreground="#E2E8F0" Margin="0,2,0,10"/>
+
+                <Border Background="{StaticResource SurfaceBrush}" BorderBrush="#2A3852"
+                        BorderThickness="1" CornerRadius="12" Padding="14,13">
+                    <StackPanel>
+                        <!-- Grace seconds -->
+                        <Grid Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="首次触发宽限" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="防止误切窗口瞬间就弹出（0 为立即拦截）" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBox x:Name="GraceBox" Style="{StaticResource DarkTextBox}" Width="52" Height="28"
+                                         TextAlignment="Center" Padding="2" LostFocus="OnSettingsChanged"/>
+                                <TextBlock Text="秒" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Separator Background="#28354C" Margin="0,0,0,12"/>
+
+                        <!-- Countdown seconds -->
+                        <Grid Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="强制冷静倒计时" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="倒计时结束前无法点击临时放行" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBox x:Name="CountdownBox" Style="{StaticResource DarkTextBox}" Width="52" Height="28"
+                                         TextAlignment="Center" Padding="2" LostFocus="OnSettingsChanged"/>
+                                <TextBlock Text="秒" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Separator Background="#28354C" Margin="0,0,0,12"/>
+
+                        <!-- Temp allow minutes -->
+                        <Grid Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="临时放行时长" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="超时后若仍在分心窗口会再次拦截" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBox x:Name="TempAllowBox" Style="{StaticResource DarkTextBox}" Width="52" Height="28"
+                                         TextAlignment="Center" Padding="2" LostFocus="OnSettingsChanged"/>
+                                <TextBlock Text="分钟" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Separator Background="#28354C" Margin="0,0,0,12"/>
+
+                        <!-- Sound -->
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="声音提醒" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock x:Name="SoundLabel" Text="内置清脆提示音" FontSize="11" Foreground="#64748B"
+                                           HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource GhostButton}" Content="试听" FontSize="11" Padding="9,4" Margin="0,0,8,0" Click="OnTestSoundClick"/>
+                                <CheckBox x:Name="SoundCheck" Style="{StaticResource ModernCheckBox}" Click="OnSettingsToggleClick"/>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,12">
+                            <Button Style="{StaticResource GhostButton}" Content="选择自定义 .wav" FontSize="11" Padding="9,4" Margin="0,0,6,0" Click="OnPickSoundClick"/>
+                            <Button x:Name="ResetSoundBtn" Style="{StaticResource GhostButton}" Content="恢复默认" FontSize="11" Padding="9,4" Click="OnResetSoundClick" Visibility="Collapsed"/>
+                        </StackPanel>
+
+                        <Separator Background="#28354C" Margin="0,0,0,12"/>
+
+                        <!-- Minimize to tray -->
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="关闭时最小化到托盘" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="防止点右上角 X 误关拦截监控" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <CheckBox x:Name="TrayCloseCheck" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Style="{StaticResource ModernCheckBox}" Click="OnSettingsToggleClick"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Discreet config directory entry -->
+                <Grid Margin="2,12,2,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="配置保存在 AppData\Roaming\FocusGuard"
+                               ToolTip="配置存放于系统用户目录：AppData\Roaming\FocusGuard\config.json"
+                               FontSize="11" Foreground="#64748B" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                    <Button Grid.Column="1"
+                            Content="打开目录"
+                            Style="{StaticResource GhostButton}"
+                            FontSize="11" Padding="9,4"
+                            Click="OnOpenConfigDirClick"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer hint -->
+        <TextBlock Grid.Row="3"
+                   x:Name="FooterHint"
+                   Text="配置自动保存在系统用户目录 · 关闭窗口将最小化到系统托盘"
+                   FontSize="11"
+                   Foreground="#64748B"
+                   HorizontalAlignment="Center"
+                   Margin="0,12,0,0"/>
+    </Grid>
+</Window>

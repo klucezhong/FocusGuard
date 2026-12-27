@@ -1,0 +1,39 @@
+<Window x:Class="FocusGuard.RuleEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑拦截规则"
+        Width="400"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <StackPanel Margin="24,20,24,22">
+        <TextBlock x:Name="DialogTitle" Text="添加拦截规则" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+        <TextBlock Text="规则名称" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+        <TextBox x:Name="NameBox" Style="{StaticResource DarkTextBox}" Margin="0,0,0,14"/>
+
+        <TextBlock Text="窗口标题关键词（多个用逗号分隔，不区分大小写）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+        <TextBox x:Name="KeywordsBox" Style="{StaticResource DarkTextBox}" Margin="0,0,0,6"/>
+        <TextBlock Text="例如：抖音, douyin（可拦截浏览器标签页与桌面端）" FontSize="11" Foreground="#64748B" Margin="0,0,0,14"/>
+
+        <TextBlock Text="进程名（可选，不含 .exe，多个用逗号分隔）" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+        <TextBox x:Name="ProcessBox" Style="{StaticResource DarkTextBox}" Margin="0,0,0,6"/>
+        <TextBlock Text="例如：douyin, bilibili, steam" FontSize="11" Foreground="#64748B" Margin="0,0,0,22"/>
+
+        <Grid>
+            <Button x:Name="DeleteButton"
+                    Style="{StaticResource DangerTextButton}"
+                    Content="删除规则"
+                    HorizontalAlignment="Left"
+                    Visibility="Collapsed"
+                    Click="OnDeleteClick"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource GhostButton}" Content="取消" Click="OnCancelClick" Width="74" Margin="0,0,10,0"/>
+                <Button Style="{StaticResource PrimaryButton}" Content="保存" FontSize="13" Padding="18,8" Click="OnSaveClick" Width="84"/>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</Window>
