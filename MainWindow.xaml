@@ -8,7 +8,8 @@
         MinWidth="410"
         MinHeight="550"
         ResizeMode="CanMinimize"
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="Manual"
+        Topmost="True"
         Background="{StaticResource BgBrush}"
         Foreground="{StaticResource TextPrimaryBrush}"
         FontFamily="Microsoft YaHei UI, Segoe UI">
@@ -36,19 +37,34 @@
                 </StackPanel>
             </StackPanel>
 
-            <Border x:Name="StatusBadge"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    CornerRadius="12"
-                    Background="#182236"
-                    BorderBrush="#2A3852"
-                    BorderThickness="1"
-                    Padding="11,5">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse x:Name="StatusDot" Width="6.5" Height="6.5" Fill="#64748B" Margin="0,0,6,0"/>
-                    <TextBlock x:Name="StatusText" Text="未开启" FontSize="11.5" Foreground="#CBD5E1"/>
-                </StackPanel>
-            </Border>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="CollapseToCapsuleBtn"
+                        Style="{StaticResource IconButton}"
+                        ToolTip="收起为迷你悬浮胶囊"
+                        Margin="0,0,8,0"
+                        Click="OnCollapseToCapsuleClick">
+                    <Path Data="M4,4 L10,10 M10,5 L10,10 L5,10 M20,20 L14,14 M14,19 L14,14 L19,14"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.8"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          Width="14" Height="14"
+                          Stretch="Uniform"/>
+                </Button>
+
+                <Border x:Name="StatusBadge"
+                        VerticalAlignment="Center"
+                        CornerRadius="12"
+                        Background="#182236"
+                        BorderBrush="#2A3852"
+                        BorderThickness="1"
+                        Padding="11,5">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot" Width="6.5" Height="6.5" Fill="#64748B" Margin="0,0,6,0"/>
+                        <TextBlock x:Name="StatusText" Text="未开启" FontSize="11.5" Foreground="#CBD5E1"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </Grid>
 
         <!-- Segmented Tab Switcher -->
@@ -368,6 +384,18 @@
                             <Button Style="{StaticResource GhostButton}" Content="选择自定义 .wav" FontSize="11" Padding="9,4" Margin="0,0,6,0" Click="OnPickSoundClick"/>
                             <Button x:Name="ResetSoundBtn" Style="{StaticResource GhostButton}" Content="恢复默认" FontSize="11" Padding="9,4" Click="OnResetSoundClick" Visibility="Collapsed"/>
                         </StackPanel>
+
+                        <Separator Background="#28354C" Margin="0,0,0,12"/>
+
+                        <!-- Always on top -->
+                        <Grid Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="窗口始终置顶" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="打开后悬浮在最上层（含迷你胶囊）" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <CheckBox x:Name="AlwaysOnTopCheck" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Style="{StaticResource ModernCheckBox}" Click="OnSettingsToggleClick"/>
+                        </Grid>
 
                         <Separator Background="#28354C" Margin="0,0,0,12"/>
 

@@ -19,6 +19,8 @@ public partial class MainWindow : Window
     private readonly AppConfig _config;
     private readonly FocusEngine _engine;
     private readonly List<OverlayWindow> _overlays = [];
+    private MiniCapsuleWindow? _capsule;
+    private bool _isCollapsed;
 
     private NotifyIcon? _trayIcon;
     private ToolStripMenuItem? _trayToggleFocusItem;
@@ -45,6 +47,156 @@ public partial class MainWindow : Window
         LoadSettingsToUI();
         RefreshRulesUI();
         UpdateFocusUI();
+        ApplyTopmost();
+        PositionTopRightDefault();
+    }
+
+    private void PositionTopRightDefault()
+    {
+        var wa = SystemParameters.WorkArea;
+        double rightMargin = wa.Width * 0.05;
+        double topMargin = wa.Height * 0.05;
+        double w = ActualWidth > 0 ? ActualWidth : Width;
+        double h = ActualHeight > 0 ? ActualHeight : Height;
+        Left = Math.Max(wa.Left, wa.Right - w - rightMargin);
+        Top = Math.Clamp(wa.Top + topMargin, wa.Top, Math.Max(wa.Top, wa.Bottom - h));
+    }
+
+    private void ApplyTopmost()
+    {
+        Topmost = _config.AlwaysOnTop;
+        if (_capsule is not null)
+            _capsule.Topmost = _config.AlwaysOnTop;
+    }
+
+    private MiniCapsuleWindow EnsureCapsule()
+    {
+        if (_capsule is null)
+        {
+            _capsule = new MiniCapsuleWindow(
+                onExpand: () => Dispatcher.Invoke(ExpandFromCapsule),
+                onStopFocus: () => Dispatcher.Invoke(() =>
+                {
+                    ExpandFromCapsule();
+                    ConfirmStopFocus();
+                }),
+                onCancelTempAllow: () => Dispatcher.Invoke(() =>
+                {
+                    foreach (var item in _engine.GetActiveTempAllows().ToList())
+                        _engine.CancelTempAllow(item.RuleId);
+                }),
+                onExit: () => Dispatcher.Invoke(ExitApplication));
+            _capsule.Topmost = _config.AlwaysOnTop;
+        }
+        return _capsule;
+    }
+
+    private void CollapseToCapsule()
+    {
+        if (_isExiting) return;
+
+        var capsule = EnsureCapsule();
+        capsule.Topmost = _config.AlwaysOnTop;
+        SyncCapsuleUI();
+
+        var wa = SystemParameters.WorkArea;
+        double anchorRight = Left + (ActualWidth > 0 ? ActualWidth : Width);
+        double anchorTop = Top;
+
+        // Ensure capsule DesiredSize is computed before positioning
+        capsule.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+        double capW = capsule.ActualWidth > 0 ? capsule.ActualWidth : capsule.DesiredSize.Width;
+        double capH = capsule.ActualHeight > 0 ? capsule.ActualHeight : capsule.DesiredSize.Height;
+        if (capW <= 0) capW = 148;
+        if (capH <= 0) capH = 62;
+
+        double visibleRightOffset = MiniCapsuleWindow.ShadowMargin;
+        double visibleTopOffset = MiniCapsuleWindow.ShadowMargin;
+
+        capsule.Left = Math.Clamp(
+            anchorRight - (capW - visibleRightOffset),
+            wa.Left - visibleRightOffset,
+            Math.Max(wa.Left - visibleRightOffset, wa.Right - capW + visibleRightOffset));
+        capsule.Top = Math.Clamp(
+            anchorTop - visibleTopOffset,
+            wa.Top - visibleTopOffset,
+            Math.Max(wa.Top - visibleTopOffset, wa.Bottom - capH + visibleTopOffset));
+
+        _isCollapsed = true;
+        Hide();
+        capsule.Show();
+
+        // Refine exact top-right alignment once ActualWidth/Height are finalized on first show
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (!_isCollapsed || _capsule is null) return;
+            double realW = _capsule.ActualWidth;
+            double realH = _capsule.ActualHeight;
+            if (realW <= 0 || realH <= 0) return;
+            var curWa = SystemParameters.WorkArea;
+            _capsule.Left = Math.Clamp(
+                anchorRight - (realW - visibleRightOffset),
+                curWa.Left - visibleRightOffset,
+                Math.Max(curWa.Left - visibleRightOffset, curWa.Right - realW + visibleRightOffset));
+            _capsule.Top = Math.Clamp(
+                anchorTop - visibleTopOffset,
+                curWa.Top - visibleTopOffset,
+                Math.Max(curWa.Top - visibleTopOffset, curWa.Bottom - realH + visibleTopOffset));
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    private void ExpandFromCapsule()
+    {
+        if (_isExiting) return;
+
+        if (_capsule is not null && _capsule.IsVisible)
+        {
+            var wa = SystemParameters.WorkArea;
+            double m = MiniCapsuleWindow.ShadowMargin;
+            double capW = _capsule.ActualWidth > 0 ? _capsule.ActualWidth : _capsule.DesiredSize.Width;
+            double anchorRight = _capsule.Left + capW - m;
+            double anchorTop = _capsule.Top + m;
+            double winW = ActualWidth > 0 ? ActualWidth : Width;
+            double winH = ActualHeight > 0 ? ActualHeight : Height;
+
+            Left = Math.Clamp(anchorRight - winW, wa.Left, Math.Max(wa.Left, wa.Right - winW));
+            Top = Math.Clamp(anchorTop, wa.Top, Math.Max(wa.Top, wa.Bottom - winH));
+            _capsule.Hide();
+        }
+
+        _isCollapsed = false;
+        RestoreMainWindow();
+    }
+
+    private void RestoreMainWindow()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized)
+            WindowState = WindowState.Normal;
+        Activate();
+        if (_config.AlwaysOnTop)
+        {
+            Topmost = true;
+        }
+        else
+        {
+            Topmost = true;
+            Topmost = false;
+        }
+        Focus();
+    }
+
+    private void SyncCapsuleUI()
+    {
+        if (_capsule is null) return;
+        var state = _engine.State;
+        var rem = _engine.FocusRemaining;
+        var tempAllows = state != FocusState.Idle ? _engine.GetActiveTempAllows() : [];
+        string? tempText = tempAllows.Count > 0 ? FormatTime(tempAllows[0].Remaining) : null;
+        string displayTime = state == FocusState.Idle
+            ? FormatTime(TimeSpan.FromMinutes(_config.FocusMinutes))
+            : FormatTime(rem);
+        _capsule.UpdateDisplay(state, displayTime, tempAllows.Count > 0, tempText);
     }
 
     private void InitTray()
@@ -92,6 +244,7 @@ public partial class MainWindow : Window
         {
             _sessionTotalSeconds = _config.FocusMinutes * 60;
             _engine.StartFocus(_config.FocusMinutes);
+            CollapseToCapsule();
         }
         else
         {
@@ -102,13 +255,13 @@ public partial class MainWindow : Window
 
     public void RestoreFromTray()
     {
-        Show();
-        if (WindowState == WindowState.Minimized)
-            WindowState = WindowState.Normal;
-        Activate();
-        Topmost = true;
-        Topmost = false;
-        Focus();
+        if (_capsule is not null && _capsule.IsVisible)
+        {
+            ExpandFromCapsule();
+            return;
+        }
+        _isCollapsed = false;
+        RestoreMainWindow();
     }
 
     private void ExitApplication()
@@ -126,6 +279,8 @@ public partial class MainWindow : Window
         }
 
         _isExiting = true;
+        _capsule?.ForceClose();
+        _capsule = null;
         CloseOverlays();
         _engine.Dispose();
         if (_trayIcon is not null)
@@ -150,6 +305,8 @@ public partial class MainWindow : Window
         if (!_isExiting)
         {
             _isExiting = true;
+            _capsule?.ForceClose();
+            _capsule = null;
             CloseOverlays();
             _engine.Dispose();
             if (_trayIcon is not null)
@@ -173,6 +330,7 @@ public partial class MainWindow : Window
         CountdownBox.Text = _config.CountdownSeconds.ToString();
         TempAllowBox.Text = _config.TempAllowMinutes.ToString();
         SoundCheck.IsChecked = _config.SoundEnabled;
+        AlwaysOnTopCheck.IsChecked = _config.AlwaysOnTop;
         TrayCloseCheck.IsChecked = _config.MinimizeToTrayOnClose;
         UpdateSoundLabel();
         HighlightPresetButton(_config.FocusMinutes);
@@ -208,9 +366,11 @@ public partial class MainWindow : Window
             _config.TempAllowMinutes = Math.Clamp(ta, 1, 30);
 
         _config.SoundEnabled = SoundCheck.IsChecked == true;
+        _config.AlwaysOnTop = AlwaysOnTopCheck.IsChecked == true;
         _config.MinimizeToTrayOnClose = TrayCloseCheck.IsChecked == true;
 
         _config.Save();
+        ApplyTopmost();
 
         GraceBox.Text = _config.GraceSeconds.ToString();
         CountdownBox.Text = _config.CountdownSeconds.ToString();
@@ -294,6 +454,8 @@ public partial class MainWindow : Window
         {
             CloseOverlays();
             UpdateFocusUI();
+            if (_isCollapsed)
+                ExpandFromCapsule();
             TimerSubtitle.Text = "本次专注已完成";
             _trayIcon?.ShowBalloonTip(3500, "专注守卫", "本次专注时段已顺利完成。", ToolTipIcon.Info);
         });
@@ -393,6 +555,8 @@ public partial class MainWindow : Window
             if (_trayToggleFocusItem is not null)
                 _trayToggleFocusItem.Text = $"结束专注 (剩 {FormatTime(rem)})";
         }
+
+        SyncCapsuleUI();
     }
 
     private void UpdateTimerArc(double fraction)
@@ -556,6 +720,13 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnCollapseToCapsuleClick(object sender, RoutedEventArgs e)
+    {
+        if (_isEditingMinutes)
+            ExitInlineMinuteEdit(save: true);
+        CollapseToCapsule();
+    }
+
     private void OnMainActionClick(object sender, RoutedEventArgs e)
     {
         if (_engine.State == FocusState.Idle)
@@ -575,6 +746,7 @@ public partial class MainWindow : Window
             }
             _sessionTotalSeconds = _config.FocusMinutes * 60;
             _engine.StartFocus(_config.FocusMinutes);
+            CollapseToCapsule();
         }
         else
         {

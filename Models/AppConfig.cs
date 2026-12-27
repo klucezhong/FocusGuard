@@ -80,6 +80,7 @@ public sealed class AppConfig
     public bool SoundEnabled { get; set; } = true;
     public string CustomSoundPath { get; set; } = string.Empty;
     public bool MinimizeToTrayOnClose { get; set; } = true;
+    public bool AlwaysOnTop { get; set; } = true;
     public List<BlockRule> Rules { get; set; } = CreateDefaultRules();
 
     private static readonly JsonSerializerOptions JsonOptions = new()

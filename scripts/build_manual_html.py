@@ -599,7 +599,11 @@ html = f"""<!DOCTYPE html>
     </div>
 
     <div class="card" style="margin-top:18px;">
-      <div class="tip info" style="margin-top:0;">
+      <div class="tip ok" style="margin-top:0;">
+        <div class="ic">📌</div>
+        <div><b>右上角悬浮 &amp; 迷你胶囊（v1.1.0 新增）：</b>软件打开后默认停靠在屏幕<b>右上角（距右边和上边各 5%）</b>并始终置顶悬浮。点击 <b>开始专注</b> 后，主窗口会自动缩成一个小巧的<b>迷你悬浮胶囊</b>（圆环状态灯 + 倒计时 + 展开按钮），不挡工作内容；按住胶囊可任意拖动，点一下或点展开箭头回到主窗口，专注结束也会自动展开。平时也可以点主窗口右上角状态灯旁边的收起按钮随时切换。</div>
+      </div>
+      <div class="tip info">
         <div class="ic">💡</div>
         <div><b>小技巧：</b>点窗口右上角的 <b>×</b> 并没有关掉软件哦！它会乖乖躲到电脑屏幕<b>右下角的小箭头（系统托盘）</b>里继续帮你盯着。想再看窗口，双击右下角那个蓝紫小圆环图标就行。</div>
       </div>
@@ -745,6 +749,11 @@ html = f"""<!DOCTYPE html>
             <td>触发拦截时播放内置清脆提示音；嫌吵可以关掉开关，也可以点“选择自定义 .wav”换成你喜欢的音频。</td>
           </tr>
           <tr>
+            <td><b>窗口始终置顶</b></td>
+            <td><span class="pill">开启</span></td>
+            <td>打开后主窗口和迷你胶囊会一直悬浮在最上层；临时想看全屏视频或演示 PPT 时，可以顺手关掉。</td>
+          </tr>
+          <tr>
             <td><b>关闭时最小化到托盘</b></td>
             <td><span class="pill">开启</span></td>
             <td>防止你顺手点右上角 <b>×</b> 就把专注监控给关掉了；打开后只会隐藏到电脑右下角。</td>
@@ -753,7 +762,7 @@ html = f"""<!DOCTYPE html>
       </table>
       <div class="tip info">
         <div class="ic">🗂️</div>
-        <div><b>配置文件放在哪儿了？</b>按 Windows 软件通用规范，它自动存放在电脑的用户目录 <span class="kbd">AppData\Roaming\FocusGuard\config.json</span> 里（所以程序旁边干干净净）。想备份你的规则，点设置页最底部的 <b>打开目录</b> 就能直接看到。</div>
+        <div><b>配置文件放在哪儿了？</b>按 Windows 软件通用规范，它自动存放在电脑的用户目录 <span class="kbd">AppData\\Roaming\\FocusGuard\\config.json</span> 里（所以程序旁边干干净净）。想备份你的规则，点设置页最底部的 <b>打开目录</b> 就能直接看到。</div>
       </div>
     </div>
   </section>
