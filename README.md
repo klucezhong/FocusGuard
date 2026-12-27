@@ -37,13 +37,18 @@
 
 ## 界面预览
 
-| 专注主界面 | 专注进行中 | 全屏拦截遮罩 |
+| 专注主界面 | 专注进行中 | 迷你悬浮胶囊 |
 | :---: | :---: | :---: |
-| <img src="docs/images/01_main_idle.png" width="240" alt="主界面" /> | <img src="docs/images/03_main_focusing.png" width="240" alt="专注进行中" /> | <img src="docs/images/07_overlay_block.png" width="320" alt="拦截遮罩" /> |
+| <img src="docs/images/01_main_idle.png" width="240" alt="主界面" /> | <img src="docs/images/03_main_focusing.png" width="240" alt="专注进行中" /> | <img src="docs/images/08_mini_capsule.png" width="220" alt="迷你悬浮胶囊" /> |
 
-| 规则列表 | 编辑规则弹窗 | 拦截参数与声音设置 |
+| 规则列表 | 编辑规则弹窗 | 拦截参数与置顶设置 |
 | :---: | :---: | :---: |
 | <img src="docs/images/04_rules_top.png" width="240" alt="规则列表" /> | <img src="docs/images/06_edit_dialog.png" width="240" alt="编辑规则弹窗" /> | <img src="docs/images/05_rules_bottom.png" width="240" alt="设置页" /> |
+
+<p align="center">
+  <img src="docs/images/07_overlay_block.png" width="560" alt="全屏半透明拦截遮罩效果" /><br/>
+  <sub>全屏半透明置顶拦截遮罩（支持多显示器覆盖）</sub>
+</p>
 
 ---
 

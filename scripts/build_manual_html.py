@@ -34,6 +34,7 @@ imgs = {
     "rules_bottom": img_to_data_uri(os.path.join(SHOT_DIR, "05_rules_bottom.png")),
     "edit_dlg": img_to_data_uri(os.path.join(SHOT_DIR, "06_edit_dialog.png")),
     "overlay": img_to_data_uri(os.path.join(SHOT_DIR, "07_overlay_block.png")),
+    "capsule": img_to_data_uri(os.path.join(SHOT_DIR, "08_mini_capsule.png")),
 }
 
 html = f"""<!DOCTYPE html>
@@ -574,7 +575,7 @@ html = f"""<!DOCTYPE html>
         <img src="{imgs['idle']}" alt="主界面未开启状态" class="zoomable">
         <div class="shot-cap">
           <b>① 未开启状态</b>
-          选一个时长，确认写着“已启用 3 条拦截规则”，然后点“开始专注”
+          选一个时长，确认已启用拦截规则，然后点“开始专注”（右上角小箭头可随时收起为迷你胶囊）
           <span class="zoom-hint">点击图片可放大查看</span>
         </div>
       </div>
@@ -592,18 +593,32 @@ html = f"""<!DOCTYPE html>
         <img src="{imgs['focusing']}" alt="专注进行中状态" class="zoomable">
         <div class="shot-cap">
           <b>③ 专注进行中</b>
-          圆环变绿代表正在守护你，此时点右上角 × 缩小到右下角托盘继续工作
+          圆环变绿代表正在守护你，点右上角 × 缩到右下角托盘继续工作；点收起箭头变成迷你胶囊
           <span class="zoom-hint">点击图片可放大查看</span>
         </div>
       </div>
     </div>
 
     <div class="card" style="margin-top:18px;">
-      <div class="tip ok" style="margin-top:0;">
-        <div class="ic">📌</div>
-        <div><b>右上角悬浮 &amp; 迷你胶囊（v1.1.0 新增）：</b>软件打开后默认停靠在屏幕<b>右上角（距右边和上边各 5%）</b>并始终置顶悬浮。点击 <b>开始专注</b> 后，主窗口会自动缩成一个小巧的<b>迷你悬浮胶囊</b>（圆环状态灯 + 倒计时 + 展开按钮），不挡工作内容；按住胶囊可任意拖动，点一下或点展开箭头回到主窗口，专注结束也会自动展开。平时也可以点主窗口右上角状态灯旁边的收起按钮随时切换。</div>
+      <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:14px;">
+        <div class="shot-card" style="max-width:260px;flex:0 0 auto;">
+          <img src="{imgs['capsule']}" alt="迷你悬浮胶囊效果图" class="zoomable" style="display:block;width:100%;">
+          <div class="shot-cap">
+            <b>迷你悬浮胶囊（专注中）</b>
+            默认停靠右上角 5% : 5% 位置，极简不挡屏幕
+            <span class="zoom-hint">点击图片可放大查看</span>
+          </div>
+        </div>
+        <div style="flex:1;min-width:240px;">
+          <h3 style="margin-bottom:8px;">📌 右上角悬浮 &amp; 迷你胶囊（v1.1.0 新增）</h3>
+          <p style="font-size:13.5px;color:#cbd5e1;line-height:1.8;">
+            软件打开后默认停靠在屏幕<b>右上角（距右边和上边各 5%）</b>并始终置顶悬浮。<br>
+            点击 <b>开始专注</b> 后，主窗口会自动缩成左侧这个小巧的<b>迷你悬浮胶囊</b>（绿环表示专注中，琥珀环表示临时放行中，红环表示拦截中）；<br>
+            按住胶囊可任意拖动，点一下或点右边展开箭头回到主窗口，右键可快捷结束专注或恢复拦截，专注完成也会自动展开回主窗口。
+          </p>
+        </div>
       </div>
-      <div class="tip info">
+      <div class="tip info" style="margin-top:0;">
         <div class="ic">💡</div>
         <div><b>小技巧：</b>点窗口右上角的 <b>×</b> 并没有关掉软件哦！它会乖乖躲到电脑屏幕<b>右下角的小箭头（系统托盘）</b>里继续帮你盯着。想再看窗口，双击右下角那个蓝紫小圆环图标就行。</div>
       </div>
